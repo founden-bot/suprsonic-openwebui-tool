@@ -29,3 +29,7 @@ Get a key with 25 free credits at [suprsonic.ai/get-api-key](https://suprsonic.a
 | `transcribe_audio` | The transcript of an audio file or a YouTube link |
 
 The file is generated from Suprsonic's API registry, so its arguments match the [API reference](https://suprsonic.ai/docs/api). Contact: support@suprsonic.ai.
+
+## Usage terms
+
+Suprsonic API calls and outputs may be used inside your own products, apps, agents, and client workflows. Reselling raw API access is not permitted.

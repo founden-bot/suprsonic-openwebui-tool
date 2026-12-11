@@ -1,0 +1,193 @@
+"""
+title: Suprsonic
+author: suprsonic
+author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
+version: 0.1.0
+license: MIT
+description: Google search (web, News, Shopping, Maps places and reviews), web scraping, screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation and transcription with one Suprsonic API key. Pay per call in credits, no subscription.
+required_open_webui_version: 0.5.0
+"""
+
+# Written by integrations/openwebui/build.py from Suprsonic's API registry; edit the generator, not this file.
+
+import json
+
+import httpx
+from pydantic import BaseModel, Field
+
+BASE_URL = "https://suprsonic.ai"
+KEY_URL = "https://suprsonic.ai/get-api-key?utm_source=openwebui&utm_medium=tool&utm_campaign=api_key"
+TOP_UP_URL = "https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=openwebui&utm_medium=tool&utm_campaign=out_of_credits"
+
+
+class Tools:
+    class Valves(BaseModel):
+        SUPRSONIC_API_KEY: str = Field(
+            default="",
+            description="Workspace Suprsonic API key (omk_...), used when a user has not set their own. Create one at https://suprsonic.ai/get-api-key",
+        )
+        TIMEOUT_SECONDS: int = Field(default=120, description="How long a call may take before it is given up.")
+
+    class UserValves(BaseModel):
+        SUPRSONIC_API_KEY: str = Field(default="", description="Your own Suprsonic API key (omk_...), billed to your account.")
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    async def web_search(self, query: str, mode: str | None = None, vertical: str = "web", num_results: int = 10, country: str = "us", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Search the web for AI-synthesized answers, raw Google results or both: the web, News, Scholar, Shopping, and Google Maps places with their reviews. Use for current facts, news and finding pages. To read one page in full use scrape; for a report built from many sources use research.
+
+        :param query: The search query. For vertical reviews, the place: its place_id, data_id or cid, as a maps search returns them.
+        :param mode: Mode: serp (Raw Google SERP results), ai (AI-synthesized answers with citations), deep (SERP + AI synthesis combined). One of: serp, ai, deep.
+        :param vertical: Which Google results to read (serp and deep modes): the web, the News tab, Google Scholar's papers, Google Shopping's products, Google Maps' places (serp mode, 2 credits) or one place's Google reviews (serp mode). The ai mode reads the web only. One of: web, news, scholar, shopping, maps, reviews.
+        :param num_results: Maximum number of organic results (serp and deep modes), up to 10: Google serves ten to a page, so read further results with page. For vertical shopping, up to the page's 40 or so products. Maps and reviews return their whole page of 20.
+        :param country: ISO country code of the Google results (serp and deep modes).
+        """
+        return await self._call('POST', '/v1/search', {'query': query, 'mode': mode, 'vertical': vertical, 'num_results': num_results, 'country': country}, __user__, __event_emitter__)
+
+    async def google_maps_places(self, query: str, country: str = "us", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Find places on Google Maps: 20 a page with address, coordinates, rating, phone, website, hours and their place_id and data_id.
+
+        :param query: What and where to look for on Google Maps, e.g. coffee shops in Austin TX.
+        :param country: ISO country code of the Google results (serp and deep modes).
+        """
+        return await self._call('POST', '/v1/search', {'mode': 'serp', 'vertical': 'maps', 'query': query, 'country': country}, __user__, __event_emitter__)
+
+    async def google_maps_reviews(self, query: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Read one Google Maps place's reviews: 20 a page with rating, date, text, reviewer and the owner's response.
+
+        :param query: The place's data_id, place_id or cid, as google_maps_places returns them.
+        """
+        return await self._call('POST', '/v1/search', {'mode': 'serp', 'vertical': 'reviews', 'query': query}, __user__, __event_emitter__)
+
+    async def scrape_page(self, url: str, mode: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Extract content from any URL: a fast direct fetch, full JS rendering, or anti-bot proxies for sites that block scrapers. Use when you have a URL and need what the page says. Start with fast; use standard for pages that need JavaScript and thorough only for sites that block scrapers. To pull specific fields into JSON use documents; to see the page as an image use screenshot.
+
+        :param url: URL to scrape.
+        :param mode: Mode: fast (Raw HTTP, no JS. <1s), standard (Full JS rendering. 2-5s), thorough (Anti-bot proxies + JS rendering, waits for late scripts. 15-35s). One of: fast, standard, thorough.
+        """
+        return await self._call('POST', '/v1/scrape', {'url': url, 'mode': mode}, __user__, __event_emitter__)
+
+    async def screenshot_page(self, url: str, full_page: bool = False, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Capture a rendered screenshot of any webpage. Use to see how a page looks. To read its text use scrape.
+
+        :param url: URL to capture.
+        :param full_page: Capture full scrollable page.
+        """
+        return await self._call('POST', '/v1/screenshots/capture', {'url': url, 'full_page': full_page}, __user__, __event_emitter__)
+
+    async def research_topic(self, query: str, depth: str = "standard", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Deep research that searches the web, scrapes full content, enriches people and company entities, and synthesizes a grounded report with citations. Use for a question that needs many sources and a synthesized, cited answer. It takes far longer and costs more than search, which suits a quick fact.
+
+        :param query: The research question or objective.
+        :param depth: Research depth. One of: standard, deep, comprehensive.
+        """
+        return await self._call('POST', '/v1/research', {'query': query, 'depth': depth}, __user__, __event_emitter__)
+
+    async def enrich_company(self, domain: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Enrich company data with firmographics from Icypeas, and the brand identity and description the company's own website publishes. Use for business facts about a company. For technical facts about its domain (WHOIS, DNS, SSL, hosting) use site-intel; for a person use profiles.
+
+        :param domain: Company domain.
+        """
+        return await self._call('POST', '/v1/companies/find', {'domain': domain}, __user__, __event_emitter__)
+
+    async def find_work_email(self, first_name: str, last_name: str, domain: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Find verified professional email addresses by name and company domain. Use to find a named person's work email at a company. To check an address you already have use email-verify; for the person's background use profiles.
+
+        :param first_name: First name.
+        :param last_name: Last name.
+        :param domain: Company domain.
+        """
+        return await self._call('POST', '/v1/emails/find', {'first_name': first_name, 'last_name': last_name, 'domain': domain}, __user__, __event_emitter__)
+
+    async def verify_email(self, email: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Check whether an email address takes mail, or is disposable. Use before emailing an address you were given or found. To find an address from a person's name use emails.
+
+        :param email: Email to verify.
+        """
+        return await self._call('POST', '/v1/emails/verify', {'email': email}, __user__, __event_emitter__)
+
+    async def validate_phone(self, number: str, country: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Check a phone number before you dial: valid or not, mobile, landline or VoIP, its carrier, and whether the handset is reachable. Use before calling or texting a number you were given or found, or to sort a list of numbers into mobiles, landlines and VoIP. To find a person's number use phones.
+
+        :param number: Phone number, in international form (+ and country code) or national with country.
+        :param country: ISO 3166 two-letter country code of a national number.
+        """
+        return await self._call('POST', '/v1/phones/verify', {'number': number, 'country': country}, __user__, __event_emitter__)
+
+    async def website_intel(self, domain: str, mode: str = "overview", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Get WHOIS, DNS records, SSL analysis, technology fingerprinting, email security, and hosting data for any domain in one call. Use for technical facts about a domain. For business facts about the company behind it use companies; to find a name you can register use domains.
+
+        :param domain: Domain to analyze (e.g. stripe.com).
+        :param mode: Intelligence depth. One of: overview, whois, dns, tech-stack, security, subdomains.
+        """
+        return await self._call('POST', '/v1/sites/intel', {'domain': domain, 'mode': mode}, __user__, __event_emitter__)
+
+    async def generate_image(self, prompt: str, aspect_ratio: str = "1:1", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Generate images from text prompts with OpenAI's GPT Image models, at the size you choose. Use to create a new picture from a description. To cut the background out of an existing image use bg-remove; to capture a web page use screenshot.
+
+        :param prompt: Image description.
+        :param aspect_ratio: Aspect ratio. One of: 1:1, 16:9, 9:16.
+        """
+        return await self._call('POST', '/v1/images/generate', {'prompt': prompt, 'aspect_ratio': aspect_ratio}, __user__, __event_emitter__)
+
+    async def transcribe_audio(self, audio_url: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Transcribe audio, video or a YouTube link with speaker diarization and timestamps. Use for meetings, interviews and podcasts, where who spoke when matters, and for a YouTube video's transcript: pass its link and the audio itself is transcribed, so a video without captions works too. For a short clip's word timings use stt; for caption files use subtitle.
+
+        :param audio_url: URL to an audio or video file, or a YouTube video link.
+        """
+        return await self._call('POST', '/v1/audio/transcribe', {'audio_url': audio_url}, __user__, __event_emitter__)
+
+    def _key(self, __user__) -> str:
+        user_valves = (__user__ or {}).get("valves")
+        own = getattr(user_valves, "SUPRSONIC_API_KEY", "") if user_valves else ""
+        return (own or self.valves.SUPRSONIC_API_KEY or "").strip()
+
+    async def _call(self, method: str, path: str, body: dict, __user__=None, __event_emitter__=None):
+        key = self._key(__user__)
+        if not key:
+            return f"No Suprsonic API key is set. Create one at {KEY_URL} (25 free credits) and paste it in this tool's Valves."
+        body = {k: v for k, v in body.items() if v is not None and v != ""}
+        if __event_emitter__:
+            await __event_emitter__({"type": "status", "data": {"description": f"Suprsonic {path}", "done": False}})
+        try:
+            async with httpx.AsyncClient(timeout=self.valves.TIMEOUT_SECONDS) as client:
+                response = await client.request(
+                    method, BASE_URL + path, json=body,
+                    headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-tool/0.1.0"},
+                )
+        except httpx.HTTPError as exc:
+            return f"Suprsonic could not be reached ({exc.__class__.__name__}). Try again in a moment."
+        finally:
+            if __event_emitter__:
+                await __event_emitter__({"type": "status", "data": {"description": f"Suprsonic {path}", "done": True}})
+        try:
+            answer = response.json()
+        except ValueError:
+            answer = {}
+        if response.status_code == 402:
+            return f"This Suprsonic key is out of credits. Add credits once, no subscription (packs from $9, they never expire): {TOP_UP_URL}"
+        if response.status_code == 401:
+            return f"Suprsonic did not accept this API key. Create one at {KEY_URL}"
+        if not answer.get("success", response.is_success):
+            error = answer.get("error") or {}
+            return f"Suprsonic: {error.get('title') or 'error'}: {error.get('detail') or response.status_code}"
+        data = answer.get("data") or {}
+        image = data.pop("b64_json", None) or data.pop("image_base64", None)
+        if image:
+            return f"data:{data.get('content_type') or 'image/png'};base64,{image}"
+        data.pop("audio_base64", None)
+        return data

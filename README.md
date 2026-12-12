@@ -30,7 +30,7 @@ Calls `google_maps_places` and `google_maps_reviews`.
 ```text
 Enrich stripe.com, pull its tech stack and DNS overview, and check whether press@stripe.com is deliverable.
 ```
-Calls `enrich_company`, `site_intel`, and `verify_email`.
+Calls `enrich_company`, `website_intel`, and `verify_email`.
 
 ### 4. Image generation and YouTube/audio transcription
 ```text
@@ -52,7 +52,7 @@ Calls `generate_image` (returns an inline image in chat) and `transcribe_audio`.
 | `find_work_email` | Find a verified work email from first name, last name, and domain |
 | `verify_email` | Deliverability and disposable-domain check |
 | `validate_phone` | Line type, carrier, and validity check |
-| `site_intel` | Tech stack, WHOIS, DNS, and SSL intelligence |
+| `website_intel` | Tech stack, WHOIS, DNS, and SSL intelligence |
 | `generate_image` | Generate an image from a text prompt (attached directly to chat) |
 | `transcribe_audio` | Transcribe audio, video, or a YouTube URL with timestamps |
 

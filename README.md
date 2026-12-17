@@ -57,3 +57,7 @@ Calls `generate_image` (returns an inline image in chat) and `transcribe_audio`.
 | `transcribe_audio` | Transcribe audio, video, or a YouTube URL with timestamps |
 
 API reference: https://suprsonic.ai/docs/api. Contact: support@suprsonic.ai.
+
+## Keyless Pay-Per-Call (x402 & Stripe MPP)
+
+Need autonomous agents to call Suprsonic with zero signup and zero API keys? All 26 capabilities also accept per-call payments ($0.01 to $0.09/call) over HTTP 402 via x402 (Base USDC) and Stripe MPP (Tempo USDC.e): [suprsonic.ai/pay-per-call](https://suprsonic.ai/pay-per-call) | [OpenAPI](https://suprsonic.ai/openapi.json) | [.well-known/x402](https://suprsonic.ai/.well-known/x402).

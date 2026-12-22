@@ -1,6 +1,11 @@
 # Suprsonic for Open WebUI
 
-One Open WebUI tool that gives your models Google search (web, News, Shopping, Maps places and reviews), web scraping, page screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation and transcription, all through one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key.
+Two Open WebUI tools on one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key:
+
+- **Suprsonic** ([`suprsonic_tool.py`](suprsonic_tool.py)): the whole API.
+- **Suprsonic Video** ([`suprsonic_video_tool.py`](suprsonic_video_tool.py)): only video. Your model watches a video from its link (time-stamped pictures and transcript), transcribes it, or gets a download link.
+
+The first one gives your models Google search (web, News, Shopping, Maps places and reviews), web scraping, page screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, transcription, and watching or downloading a video, all through one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key.
 
 ## Install
 
@@ -38,6 +43,12 @@ Generate a 16:9 minimal product illustration of an AI voice waveform on a dark s
 ```
 Calls `generate_image` (returns an inline image in chat) and `transcribe_audio`.
 
+### 5. Watch a video
+```text
+Watch https://www.youtube.com/watch?v=jNQXAC9IVRw and tell me what it shows, with the time of each moment.
+```
+Calls `watch_video`. The model must accept images, and Open WebUI must be 0.11.4 or newer: older versions cannot hand a tool's pictures to the model, so there you get the transcript and links to the pictures.
+
 ## Tools
 
 | Method | What it does |
@@ -55,6 +66,10 @@ Calls `generate_image` (returns an inline image in chat) and `transcribe_audio`.
 | `website_intel` | Tech stack, WHOIS, DNS, and SSL intelligence |
 | `generate_image` | Generate an image from a text prompt (attached directly to chat) |
 | `transcribe_audio` | Transcribe audio, video, or a YouTube URL with timestamps |
+| `watch_video` | Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript. 5 credits for up to 10 minutes |
+| `download_video` | A temporary download link for a video (MP4) or its sound (MP3, M4A) |
+
+Suprsonic Video has `watch_video`, `transcribe_video` and `download_video`.
 
 API reference: https://suprsonic.ai/docs/api. Contact: support@suprsonic.ai.
 

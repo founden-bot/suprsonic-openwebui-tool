@@ -72,7 +72,7 @@ class Tools:
 
         :param query: The search query. For vertical reviews, the place: its place_id, data_id or cid, as a maps search returns them.
         :param mode: Mode: serp (Raw Google SERP results), ai (AI-synthesized answers with citations), deep (SERP + AI synthesis combined). One of: serp, ai, deep.
-        :param vertical: Which Google results to read (serp and deep modes): the web, the News tab, Google Scholar's papers, Google Shopping's products, Google Maps' places (serp mode, 2 credits) or one place's Google reviews (serp mode). The ai mode reads the web only. One of: web, news, scholar, shopping, maps, reviews.
+        :param vertical: Which Google results to read (serp and deep modes): the web, the News tab, Google Scholar's papers, Google Shopping's products, Google Maps' places (serp mode) or one place's Google reviews (serp mode). The ai mode reads the web only. One of: web, news, scholar, shopping, maps, reviews.
         :param num_results: Maximum number of organic results (serp and deep modes), up to 10: Google serves ten to a page, so read further results with page. For vertical shopping, up to the page's 40 or so products. Maps and reviews return their whole page of 20.
         :param country: ISO country code of the Google results (serp and deep modes).
         """

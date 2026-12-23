@@ -2,9 +2,9 @@
 title: Suprsonic Video
 author: suprsonic
 author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
-version: 0.1.2
+version: 0.1.3
 license: MIT
-description: Let your model watch a video from its link: time-stamped pictures of what is shown plus a time-stamped transcript, for YouTube, TikTok, Instagram, Facebook, X and other sites. Also lists the videos of a channel or playlist, transcribes with speakers and gives download links (MP4, MP3, M4A). Pay per call in credits, no subscription.
+description: Let your model watch a video from its link: time-stamped pictures of what is shown plus a time-stamped transcript, for YouTube, TikTok, Instagram, Facebook, X and other sites. Also reads YouTube's own captions, lists the videos of a channel or playlist, transcribes with speakers and gives download links (MP4, MP3, M4A). Pay per call in credits, no subscription.
 required_open_webui_version: 0.5.0
 """
 
@@ -87,6 +87,16 @@ class Tools:
         """
         return await self._call('POST', '/v1/video/info', {'url': url, 'max_videos': max_videos}, __user__, __event_emitter__)
 
+    async def youtube_captions(self, url: str, captions: str = "original", caption_times: bool = False, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Read a YouTube video's own captions from its link: the whole text of what is said, usually within ten seconds and for 1 credit, whatever the length. Use it first whenever the user gives a YouTube link and asks for a summary, a transcript, a quote or anything about what is said. The words are in captions.transcript. When captions is null, captions_note says which languages the video has: ask again with one of those, or, when it has none, transcribe the sound instead.
+
+        :param url: The YouTube video's link.
+        :param captions: The language of the captions, as a code such as en or pt-BR, or original for the language the video is spoken in.
+        :param caption_times: True to also get every line with its start and end in seconds, for a quote with its time or a link to a moment.
+        """
+        return await self._call('POST', '/v1/video/info', {'url': url, 'captions': captions, 'caption_times': caption_times}, __user__, __event_emitter__)
+
     async def transcribe_video(self, audio_url: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
         Transcribe a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites), or an audio or video file, with speakers and timestamps: the audio itself is transcribed, so a video without captions works too. Use it when only the words matter. To see what a video shows, use watch_video.
@@ -127,7 +137,7 @@ class Tools:
                 while True:
                     response = await client.request(
                         method, BASE_URL + path, json=body,
-                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-video-tool/0.1.2"},
+                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-video-tool/0.1.3"},
                     )
                     try:
                         answer = response.json()

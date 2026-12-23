@@ -2,9 +2,9 @@
 title: Suprsonic Video
 author: suprsonic
 author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
-version: 0.1.1
+version: 0.1.2
 license: MIT
-description: Let your model watch a video from its link: time-stamped pictures of what is shown plus a time-stamped transcript, for YouTube, TikTok, Instagram, Facebook, X and other sites. Also transcribes with speakers and gives download links (MP4, MP3, M4A). Pay per call in credits, no subscription.
+description: Let your model watch a video from its link: time-stamped pictures of what is shown plus a time-stamped transcript, for YouTube, TikTok, Instagram, Facebook, X and other sites. Also lists the videos of a channel or playlist, transcribes with speakers and gives download links (MP4, MP3, M4A). Pay per call in credits, no subscription.
 required_open_webui_version: 0.5.0
 """
 
@@ -78,6 +78,15 @@ class Tools:
         """
         return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames, 'language': language}, __user__, __event_emitter__)
 
+    async def list_videos(self, url: str, max_videos: int = 20, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        List the videos of a YouTube channel or playlist or a TikTok account from its link, a channel's newest first: each one's link, title, length, upload date and views. Use it before transcribe_video, watch_video or download_video when the user names a channel, a playlist or an account instead of one video. With one video's link it returns that video's details.
+
+        :param url: URL of the video, of the post containing it, or of a YouTube channel or playlist, a TikTok account or a Twitch channel's videos.
+        :param max_videos: For a channel, playlist or account: how many of its videos to list (1 to 200).
+        """
+        return await self._call('POST', '/v1/video/info', {'url': url, 'max_videos': max_videos}, __user__, __event_emitter__)
+
     async def transcribe_video(self, audio_url: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
         Transcribe a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites), or an audio or video file, with speakers and timestamps: the audio itself is transcribed, so a video without captions works too. Use it when only the words matter. To see what a video shows, use watch_video.
@@ -118,7 +127,7 @@ class Tools:
                 while True:
                     response = await client.request(
                         method, BASE_URL + path, json=body,
-                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-video-tool/0.1.1"},
+                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-video-tool/0.1.2"},
                     )
                     try:
                         answer = response.json()

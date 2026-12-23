@@ -2,7 +2,7 @@
 title: Suprsonic
 author: suprsonic
 author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
-version: 0.2.0
+version: 0.2.1
 license: MIT
 description: Google search (web, News, Shopping, Maps places and reviews), web scraping, screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, transcription, and watching or downloading a video from its link, with one Suprsonic API key. Pay per call in credits, no subscription.
 required_open_webui_version: 0.5.0
@@ -177,9 +177,9 @@ class Tools:
 
     async def transcribe_audio(self, audio_url: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
-        Transcribe an audio or video file, or a YouTube link, with speakers and timestamps. Use it for meetings, interviews and podcasts, where who spoke when matters. To see what a video shows, or for a post on another site, use watch_video.
+        Transcribe a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites), or an audio or video file, with speakers and timestamps: the audio itself is transcribed, so a video without captions works too. Use it when only the words matter. To see what a video shows, use watch_video.
 
-        :param audio_url: URL to an audio or video file, or a YouTube video link.
+        :param audio_url: URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites).
         """
         return await self._call('POST', '/v1/audio/transcribe', {'audio_url': audio_url}, __user__, __event_emitter__)
 
@@ -226,7 +226,7 @@ class Tools:
                 while True:
                     response = await client.request(
                         method, BASE_URL + path, json=body,
-                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-tool/0.2.0"},
+                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-tool/0.2.1"},
                     )
                     try:
                         answer = response.json()

@@ -2,7 +2,7 @@
 title: Suprsonic Video
 author: suprsonic
 author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
-version: 0.1.0
+version: 0.1.1
 license: MIT
 description: Let your model watch a video from its link: time-stamped pictures of what is shown plus a time-stamped transcript, for YouTube, TikTok, Instagram, Facebook, X and other sites. Also transcribes with speakers and gives download links (MP4, MP3, M4A). Pay per call in credits, no subscription.
 required_open_webui_version: 0.5.0
@@ -80,9 +80,9 @@ class Tools:
 
     async def transcribe_video(self, audio_url: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
-        Transcribe a YouTube link, or a link to an audio or video file, with speakers and timestamps: the audio itself is transcribed, so a video without captions works too. Use it when only the words matter. To see what a video shows, or for a post on another site, use watch_video.
+        Transcribe a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites), or an audio or video file, with speakers and timestamps: the audio itself is transcribed, so a video without captions works too. Use it when only the words matter. To see what a video shows, use watch_video.
 
-        :param audio_url: URL to an audio or video file, or a YouTube video link.
+        :param audio_url: URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites).
         """
         return await self._call('POST', '/v1/audio/transcribe', {'audio_url': audio_url}, __user__, __event_emitter__)
 
@@ -118,7 +118,7 @@ class Tools:
                 while True:
                     response = await client.request(
                         method, BASE_URL + path, json=body,
-                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-video-tool/0.1.0"},
+                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-video-tool/0.1.1"},
                     )
                     try:
                         answer = response.json()

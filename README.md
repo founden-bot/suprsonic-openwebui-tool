@@ -1,9 +1,10 @@
 # Suprsonic for Open WebUI
 
-Two Open WebUI tools on one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key:
+Three Open WebUI tools on one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key:
 
 - **Suprsonic** ([`suprsonic_tool.py`](suprsonic_tool.py)): the whole API.
 - **Suprsonic Video** ([`suprsonic_video_tool.py`](suprsonic_video_tool.py)): only video. Your model watches a video from its link (time-stamped pictures and transcript), transcribes it, or gets a download link.
+- **Suprsonic Transcripts** ([`suprsonic_transcript_tool.py`](suprsonic_transcript_tool.py)): only words. The transcript of a video from its link (YouTube, TikTok, Instagram, Facebook, X) or of an audio file, with or without captions, and SRT or VTT subtitles. Works on servers YouTube blocks.
 
 The first one gives your models Google search (web, News, Shopping, Maps places and reviews), web scraping, page screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, transcription, and watching or downloading a video, all through one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key.
 
@@ -69,7 +70,7 @@ Calls `watch_video`. The model must accept images, and Open WebUI must be 0.11.4
 | `watch_video` | Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript. 5 credits for up to 10 minutes |
 | `download_video` | A temporary download link for a video (MP4) or its sound (MP3, M4A) |
 
-Suprsonic Video has `watch_video`, `transcribe_video` and `download_video`.
+Suprsonic Video has `watch_video`, `transcribe_video` and `download_video`. Suprsonic Transcripts has `get_transcript` and `get_subtitles`.
 
 API reference: https://suprsonic.ai/docs/api. Contact: support@suprsonic.ai.
 

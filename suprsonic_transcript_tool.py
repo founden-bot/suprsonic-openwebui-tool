@@ -2,7 +2,7 @@
 title: Suprsonic Transcripts
 author: suprsonic
 author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
-version: 0.2.0
+version: 0.2.1
 license: MIT
 description: The transcript of a video from its link, for your model to summarize, quote or answer from: YouTube, TikTok, Instagram reels, Facebook, X and other sites, and audio files. YouTube's own captions for 1 credit, or the sound itself transcribed, so videos without captions work too. Suprsonic asks YouTube, so your server never does. Also writes SRT and VTT subtitles. Pay per call in credits, no subscription.
 required_open_webui_version: 0.5.0
@@ -25,6 +25,15 @@ except ImportError:
 BASE_URL = "https://suprsonic.ai"
 KEY_URL = "https://suprsonic.ai/get-api-key?utm_source=openwebui&utm_medium=tool&utm_campaign=api_key"
 TOP_UP_URL = "https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=openwebui&utm_medium=tool&utm_campaign=out_of_credits"
+
+
+def _out_of_credits(answer: dict) -> str:
+    """What the person in the chat is told when the key cannot pay for the call: the API's own words for them, whose
+    link opens the checkout without signing in (or asks them to confirm their email, when their free credits wait for
+    that), else the pack's page."""
+    refusal = (answer.get("error") or answer.get("detail")) if isinstance(answer, dict) else None
+    said = refusal.get("tell_user") if isinstance(refusal, dict) else None
+    return str(said) if said else f"This Suprsonic key is out of credits. Add credits once, no subscription (packs from $9, they never expire): {TOP_UP_URL}"
 
 
 def _pictures_reach_the_model() -> bool:
@@ -117,7 +126,7 @@ class Tools:
                 while True:
                     response = await client.request(
                         method, BASE_URL + path, json=body,
-                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-transcript-tool/0.2.0"},
+                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-transcript-tool/0.2.1"},
                     )
                     try:
                         answer = response.json()
@@ -138,7 +147,7 @@ class Tools:
         finally:
             await status(f"Suprsonic {path}", done=True)
         if response.status_code == 402:
-            return f"This Suprsonic key is out of credits. Add credits once, no subscription (packs from $9, they never expire): {TOP_UP_URL}"
+            return _out_of_credits(answer)
         if response.status_code == 401:
             return f"Suprsonic did not accept this API key. Create one at {KEY_URL}"
         if not answer.get("success", response.is_success):

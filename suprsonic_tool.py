@@ -2,9 +2,9 @@
 title: Suprsonic
 author: suprsonic
 author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
-version: 0.2.2
+version: 0.2.3
 license: MIT
-description: Google search (web, News, Shopping, Maps places and reviews), web scraping, screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, transcription, and watching or downloading a video from its link, with one Suprsonic API key. Pay per call in credits, no subscription.
+description: Google search (web, News, Shopping, Maps places and reviews), web scraping, screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, transcription, video ad creative breakdowns, and watching, clipping or downloading a video from its link, with one Suprsonic API key. Pay per call in credits, no subscription.
 required_open_webui_version: 0.5.0
 """
 
@@ -203,15 +203,28 @@ class Tools:
         """
         return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames}, __user__, __event_emitter__)
 
-    async def download_video(self, url: str, quality: str = "720", format: str = "mp4", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+    async def ad_breakdown(self, url: str, frames: int = 24, language: str | None = None, context: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Turn any competitor TikTok, Instagram Reels or YouTube ad URL into a structured creative tear-down: hook, script, CTA, pacing and scene-by-scene shots. Use to tear down TikTok, Reels or YouTube ads into structured hooks, scripts, pacing and scenes for creative strategy or UGC briefs. For raw frame sheets use video-watch; for transcript only use transcribe.
+
+        :param url: URL of the TikTok, Instagram Reels, YouTube, Facebook or supported video ad.
+        :param frames: Visual frames sampled evenly across the ad for scene detection (4 to 48).
+        :param language: Language spoken in the ad, as a code such as en or es. Left out, it is recognized.
+        :param context: Optional brief context (product category, target buyer, or angle) to frame the creative analysis.
+        """
+        return await self._call('POST', '/v1/video/ad-breakdown', {'url': url, 'frames': frames, 'language': language, 'context': context}, __user__, __event_emitter__)
+
+    async def download_video(self, url: str, quality: str = "720", format: str = "mp4", start_seconds: int | None = None, end_seconds: int | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
         Get a temporary download link for a video or its sound from the link of a post or video. Give the user the download_url as a link.
 
         :param url: URL of the video or post containing a video.
         :param quality: Desired video quality (best available up to this resolution). One of: 360, 480, 720, 1080, best.
         :param format: Output format. An mp4 carries H.264 video and AAC audio whenever the site has the chosen quality in H.264 (most do); otherwise the codec the site has at that quality, such as VP9. One of: mp4, mp3, m4a.
+        :param start_seconds: With end_seconds: only this part of the video, as a file of its own that starts and ends on the exact picture. Where the part starts, in seconds from the start of the video.
+        :param end_seconds: Where the part ends, in seconds from the start of the video, at most 180 after its start. The video is charged once: more parts of it at the same quality and format cost nothing for a day (up to 50).
         """
-        return await self._call('POST', '/v1/video/download', {'url': url, 'quality': quality, 'format': format}, __user__, __event_emitter__)
+        return await self._call('POST', '/v1/video/download', {'url': url, 'quality': quality, 'format': format, 'start_seconds': start_seconds, 'end_seconds': end_seconds}, __user__, __event_emitter__)
 
     def _key(self, __user__) -> str:
         user_valves = (__user__ or {}).get("valves")
@@ -235,7 +248,7 @@ class Tools:
                 while True:
                     response = await client.request(
                         method, BASE_URL + path, json=body,
-                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-tool/0.2.2"},
+                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-tool/0.2.3"},
                     )
                     try:
                         answer = response.json()

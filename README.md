@@ -78,13 +78,13 @@ API reference: https://suprsonic.ai/docs/api. Contact: support@suprsonic.ai.
 
 ## Keyless Pay-Per-Call (x402 & Stripe MPP)
 
-Need autonomous agents to call Suprsonic with zero signup and zero API keys? All 26 capabilities also accept per-call payments ($0.01 to $0.09/call) over HTTP 402 via x402 (Base USDC) and Stripe MPP (Tempo USDC.e): [suprsonic.ai/pay-per-call](https://suprsonic.ai/pay-per-call) | [OpenAPI](https://suprsonic.ai/openapi.json) | [.well-known/x402](https://suprsonic.ai/.well-known/x402).
+Need autonomous agents to call Suprsonic with zero signup and zero API keys? All 28 capabilities also accept per-call payments ($0.01 to $0.18/call) over HTTP 402 via x402 (Base USDC) and Stripe MPP (Tempo USDC.e): [suprsonic.ai/pay-per-call](https://suprsonic.ai/pay-per-call) | [OpenAPI](https://suprsonic.ai/openapi.json) | [.well-known/x402](https://suprsonic.ai/.well-known/x402).
 
 ## Official Make.com App, A2A v0.3 & Starter Pack
 
-- **Official Make.com App (Approved & Live):** Connect Suprsonic directly inside Make (`suprsonic-qaz249`, 6 native modules including universal API call across all 26 `/v1/*` routes). Setup guide: https://suprsonic.ai/integrations/make
+- **Official Make.com App (Approved & Live):** Connect Suprsonic directly inside Make (`suprsonic-qaz249`, 6 native modules including universal API call across all 28 `/v1/*` routes). Setup guide: https://suprsonic.ai/integrations/make
 - **A2A v0.3 Agent Card & JSON-RPC Endpoint:** Machine-readable agent card at `https://suprsonic.ai/.well-known/agent-card.json` and live A2A JSON-RPC endpoint at `https://suprsonic.ai/a2a` (Grade A conformance).
-- **Quickstart Pricing:** Start free with 25 credits at https://suprsonic.ai/get-api-key, grab a $9 Starter Pack (500 non-expiring credits) at https://suprsonic.ai/app/api?buy_pack=starter_500, or call all 26 endpoints keyless over x402 / Stripe MPP at https://suprsonic.ai/pay-per-call.
+- **Quickstart Pricing:** Start free with 25 credits at https://suprsonic.ai/get-api-key, grab a $9 Starter Pack (500 non-expiring credits) at https://suprsonic.ai/app/api?buy_pack=starter_500, or call all 28 endpoints keyless over x402 / Stripe MPP at https://suprsonic.ai/pay-per-call.
 
 ### Official No-Code & Agent Integrations
 - **Official n8n Verified Community Node** (approved for n8n Cloud and self-hosted): search **Suprsonic** (`n8n-nodes-suprsonic`) in n8n or download ready-to-import workflow JSON blueprints at [suprsonic.ai/integrations/n8n](https://suprsonic.ai/integrations/n8n).

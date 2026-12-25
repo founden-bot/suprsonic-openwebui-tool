@@ -3,7 +3,7 @@
 Three Open WebUI tools on one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key:
 
 - **Suprsonic** ([`suprsonic_tool.py`](suprsonic_tool.py)): the whole API.
-- **Suprsonic Video** ([`suprsonic_video_tool.py`](suprsonic_video_tool.py)): only video. Your model watches a video from its link (time-stamped pictures and transcript), transcribes it, gets a download link, or lists the videos of a channel or playlist.
+- **Suprsonic Video** ([`suprsonic_video_tool.py`](suprsonic_video_tool.py)): only video. Your model watches a video from its link (time-stamped pictures and transcript), breaks down a video ad into its hook/script/storyboard (`ad_breakdown`), cuts frame-accurate clips (`start_seconds`/`end_seconds`), transcribes it, gets a download link, or lists the videos of a channel or playlist.
 - **Suprsonic Transcripts** ([`suprsonic_transcript_tool.py`](suprsonic_transcript_tool.py)): only words. A YouTube video's own captions, the transcript of any other video from its link (TikTok, Instagram, Facebook, X) or of an audio file, with or without captions, and SRT or VTT subtitles. Works on servers YouTube blocks.
 
 The first one gives your models Google search (web, News, Shopping, Maps places and reviews), web scraping, page screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, transcription, and watching or downloading a video, all through one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key.

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "suprsonic-openwebui-tool",
+  "description": "Official Suprsonic tools for Open WebUI: 1-click live Google Search, anti-bot Markdown scraping, YouTube/TikTok/Reels video download, watch & transcripts, company enrichment, and email verification.",
+  "folders": [
+    "."
+  ],
+  "excludeFolders": [
+    ".git",
+    "__pycache__",
+    "node_modules"
+  ]
+}

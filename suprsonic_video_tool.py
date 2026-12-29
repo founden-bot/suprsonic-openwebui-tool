@@ -93,7 +93,7 @@ class Tools:
         :param url: URL of the video or post containing a video.
         :param start_seconds: Where in the video to start, in seconds.
         :param end_seconds: Where to stop, in seconds. Left out, the call watches to the end of the video or 10 minutes on, whichever comes first.
-        :param frames: How many pictures to take, spread evenly over the part watched (1 to 48).
+        :param frames: Sample up to this many pictures across the selection (1 to 48). Use 1 for a JPEG at the start.
         :param language: Language spoken, as a code such as en or pt-BR. Left out, it is recognized.
         """
         return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames, 'language': language}, __user__, __event_emitter__)

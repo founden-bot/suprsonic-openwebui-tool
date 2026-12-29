@@ -14,7 +14,7 @@ The first one gives your models Google search (web, News, Shopping, Maps places 
 2. Open the tool's **Valves** and paste a Suprsonic API key (`omk_...`) as `SUPRSONIC_API_KEY`. Each user can also set their own key in **UserValves**.
 3. Enable the **Suprsonic** tool on a model or toggle it on in any chat.
 
-Get a key with 25 free credits at [suprsonic.ai/get-api-key](https://suprsonic.ai/get-api-key?utm_source=openwebui&utm_medium=github&utm_campaign=readme). Credits are bought once, with no subscription, and never expire: [$9 for 500](https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=openwebui&utm_medium=github&utm_campaign=readme), [$25 for 2,000](https://suprsonic.ai/get-api-key?buy_pack=builder_2000&utm_source=openwebui&utm_medium=github&utm_campaign=readme), or a [$25 balance priced per 1,000 calls](https://suprsonic.ai/get-api-key?buy_pack=balance_25&utm_source=openwebui&utm_medium=github&utm_campaign=readme). A failed call costs nothing.
+Get a key with 25 free credits at [suprsonic.ai/get-api-key](https://suprsonic.ai/get-api-key?utm_source=openwebui&utm_medium=github&utm_campaign=readme). Credits are bought once, with no subscription, and are valid for 12 months: [$9 for 500](https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=openwebui&utm_medium=github&utm_campaign=readme), [$25 for 2,000](https://suprsonic.ai/get-api-key?buy_pack=builder_2000&utm_source=openwebui&utm_medium=github&utm_campaign=readme), or a [$25 balance priced per 1,000 calls](https://suprsonic.ai/get-api-key?buy_pack=balance_25&utm_source=openwebui&utm_medium=github&utm_campaign=readme). A failed call costs nothing.
 
 ## Working examples (first call in 1 minute)
 
@@ -84,7 +84,7 @@ Need autonomous agents to call Suprsonic with zero signup and zero API keys? All
 
 - **Official Make.com App (Approved & Live):** Connect Suprsonic directly inside Make (`suprsonic-qaz249`, 6 native modules including universal API call across all 28 `/v1/*` routes). Setup guide: https://suprsonic.ai/integrations/make
 - **A2A v0.3 Agent Card & JSON-RPC Endpoint:** Machine-readable agent card at `https://suprsonic.ai/.well-known/agent-card.json` and live A2A JSON-RPC endpoint at `https://suprsonic.ai/a2a` (Grade A conformance).
-- **Quickstart Pricing:** Start free with 25 credits at https://suprsonic.ai/get-api-key, grab a $9 Starter Pack (500 non-expiring credits) at https://suprsonic.ai/app/api?buy_pack=starter_500, or call all 28 endpoints keyless over x402 / Stripe MPP at https://suprsonic.ai/pay-per-call.
+- **Quickstart Pricing:** Start free with 25 credits at https://suprsonic.ai/get-api-key, grab a $9 Starter Pack (500 credits, valid for 12 months) at https://suprsonic.ai/app/api?buy_pack=starter_500, or call all 28 endpoints keyless over x402 / Stripe MPP at https://suprsonic.ai/pay-per-call.
 
 ### Official No-Code & Agent Integrations
 - **Official n8n Verified Community Node** (approved for n8n Cloud and self-hosted): search **Suprsonic** (`n8n-nodes-suprsonic`) in n8n or download ready-to-import workflow JSON blueprints at [suprsonic.ai/integrations/n8n](https://suprsonic.ai/integrations/n8n).

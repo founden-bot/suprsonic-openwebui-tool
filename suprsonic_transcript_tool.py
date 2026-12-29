@@ -2,7 +2,7 @@
 title: Suprsonic Transcripts
 author: suprsonic
 author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
-version: 0.2.1
+version: 0.2.2
 license: MIT
 description: The transcript of a video from its link, for your model to summarize, quote or answer from: YouTube, TikTok, Instagram reels, Facebook, X and other sites, and audio files. YouTube's own captions for 1 credit, or the sound itself transcribed, so videos without captions work too. Suprsonic asks YouTube, so your server never does. Also writes SRT and VTT subtitles. Pay per call in credits, no subscription.
 required_open_webui_version: 0.5.0
@@ -33,7 +33,18 @@ def _out_of_credits(answer: dict) -> str:
     that), else the pack's page."""
     refusal = (answer.get("error") or answer.get("detail")) if isinstance(answer, dict) else None
     said = refusal.get("tell_user") if isinstance(refusal, dict) else None
-    return str(said) if said else f"This Suprsonic key is out of credits. Add credits once, no subscription (packs from $9, they never expire): {TOP_UP_URL}"
+    return str(said) if said else f"This Suprsonic key is out of credits. Add credits once, no subscription (packs from $9, valid for 12 months): {TOP_UP_URL}"
+
+
+def _last_call(headers, used) -> str:
+    """What the person is told once the credits left no longer pay for the same call again; empty before that. The API
+    sends what is left and a checkout for this account with every answer, and a chat shows neither: the first anyone
+    heard of credits was the call that was refused, or nothing at all when the free ones ran out exactly."""
+    left, more = headers.get("x-credits-remaining", ""), headers.get("x-suprsonic-topup-url")
+    if not used or not more or not left.isdigit() or int(left) >= used:
+        return ""
+    held = "no Suprsonic credits are left" if left == "0" else f"{left} Suprsonic credit{'' if left == '1' else 's'} left, too few for another call like this"
+    return f"This answer is complete, and {held}. $9 adds 500 credits once, with no subscription: {more}"
 
 
 def _pictures_reach_the_model() -> bool:
@@ -126,7 +137,7 @@ class Tools:
                 while True:
                     response = await client.request(
                         method, BASE_URL + path, json=body,
-                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-transcript-tool/0.2.1"},
+                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-transcript-tool/0.2.2"},
                     )
                     try:
                         answer = response.json()
@@ -155,6 +166,11 @@ class Tools:
             return f"Suprsonic: {error.get('title') or 'error'}: {error.get('detail') or response.status_code}"
         if data.get("status") == "processing":
             return "The video is still being fetched, which is free. Call this again with the same arguments to get it."
+        said = _last_call(response.headers, answer.get("credits_used"))
+        if said and __event_emitter__:
+            await __event_emitter__({"type": "notification", "data": {"type": "info", "content": said}})
+        if said and isinstance(data, dict):
+            data["tell_user"] = said
         image = data.pop("b64_json", None) or data.pop("image_base64", None)
         if image:
             return f"data:{data.get('content_type') or 'image/png'};base64,{image}"

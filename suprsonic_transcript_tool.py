@@ -100,7 +100,7 @@ class Tools:
         """
         Get what is said in a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites), or in an audio or video file, with speakers and times. Use it whenever the user gives such a link and asks for a summary, a transcript, a quote or anything about what is said; for a YouTube link youtube_captions is faster and cheaper. It listens to the sound, so a video without captions works too, and it says who is speaking.
 
-        :param audio_url: URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites).
+        :param audio_url: URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites), of a podcast episode on Apple Podcasts or Spotify, or of a file shared from Google Drive or Dropbox. A file of your own gets one from POST /v1/files (free, with your API key).
         :param language: Language spoken, as a code such as en or pt-BR. Left out, it is recognized.
         """
         return await self._call('POST', '/v1/audio/transcribe', {'audio_url': audio_url, 'language': language}, __user__, __event_emitter__)
@@ -109,7 +109,7 @@ class Tools:
         """
         Write the subtitle file of a video from its link, or of an audio or video file: every line with its times, as SRT or VTT. Use it when the user wants captions or a subtitle file, and give them subtitle_content in a code block.
 
-        :param audio_url: URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites).
+        :param audio_url: URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites), of a podcast episode on Apple Podcasts or Spotify, or of a file shared from Google Drive or Dropbox. A file of your own gets one from POST /v1/files (free, with your API key).
         :param format: Subtitle format. One of: srt, vtt.
         :param language: Language spoken, as a code such as en or pt-BR. Left out, it is recognized.
         """

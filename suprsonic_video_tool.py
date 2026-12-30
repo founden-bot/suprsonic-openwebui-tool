@@ -86,17 +86,18 @@ class Tools:
     def __init__(self):
         self.valves = self.Valves()
 
-    async def watch_video(self, url: str, start_seconds: int = 0, end_seconds: int | None = None, frames: int = 24, language: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+    async def watch_video(self, url: str, start_seconds: int = 0, end_seconds: int | None = None, frames: int = 24, language: str | None = None, frame_times: list[float] | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
         Watch a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites): the pictures of what is shown, each with its time, and a time-stamped transcript of what is said. Use it whenever the question is about what a video shows, does or says, also when nobody speaks in it. One call watches up to 10 minutes; the answer names where the next part starts.
 
-        :param url: URL of the video or post containing a video.
+        :param url: URL of the video or post containing a video. A file of your own gets one from POST /v1/files (free, with your API key).
         :param start_seconds: Where in the video to start, in seconds.
         :param end_seconds: Where to stop, in seconds. Left out, the call watches to the end of the video or 10 minutes on, whichever comes first.
         :param frames: Sample up to this many pictures across the selection (1 to 48). Use 1 for a JPEG at the start.
         :param language: Language spoken, as a code such as en or pt-BR. Left out, it is recognized.
+        :param frame_times: Choose 1 to 48 absolute times in seconds, up to three decimals. Overrides frames. Each must be at or after start_seconds (default 0), before end_seconds and less than 600 seconds from the start. Returns the first frame at or after each time, in playback order.
         """
-        return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames, 'language': language}, __user__, __event_emitter__)
+        return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames, 'language': language, 'frame_times': frame_times}, __user__, __event_emitter__)
 
     async def ad_breakdown(self, url: str, frames: int = 24, language: str | None = None, context: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
@@ -132,7 +133,7 @@ class Tools:
         """
         Transcribe a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites), or an audio or video file, with speakers and timestamps: the audio itself is transcribed, so a video without captions works too. Use it when only the words matter. To see what a video shows, use watch_video.
 
-        :param audio_url: URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites).
+        :param audio_url: URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites), of a podcast episode on Apple Podcasts or Spotify, or of a file shared from Google Drive or Dropbox. A file of your own gets one from POST /v1/files (free, with your API key).
         """
         return await self._call('POST', '/v1/audio/transcribe', {'audio_url': audio_url}, __user__, __event_emitter__)
 

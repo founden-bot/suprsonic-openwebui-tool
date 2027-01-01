@@ -6,7 +6,7 @@ Three Open WebUI tools on one [Suprsonic](https://suprsonic.ai/?utm_source=openw
 - **Suprsonic Video** ([`suprsonic_video_tool.py`](suprsonic_video_tool.py)): only video. Your model watches a video from its link (time-stamped pictures and transcript), transcribes it, gets a download link, or lists the videos of a channel or playlist.
 - **Suprsonic Transcripts** ([`suprsonic_transcript_tool.py`](suprsonic_transcript_tool.py)): only words. A YouTube video's own captions, the transcript of any other video from its link (TikTok, Instagram, Facebook, X) or of an audio file, with or without captions, and SRT or VTT subtitles. Works on servers YouTube blocks.
 
-The first one gives your models Google search (web, News, Shopping, Maps places and reviews), web scraping, page screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, transcription, and watching or downloading a video, all through one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key.
+The first one gives your models Google search (web, News, Shopping, Maps places and reviews), web scraping, page screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, text-to-speech, transcription, and watching or downloading a video, all through one [Suprsonic](https://suprsonic.ai/?utm_source=openwebui&utm_medium=github&utm_campaign=readme) API key.
 
 ## Install
 
@@ -84,3 +84,20 @@ API reference: https://suprsonic.ai/docs/api. Contact: support@suprsonic.ai.
 - [How to Verify Emails in Real Time & Bulk with a Pay-As-You-Go API (2026)](https://suprsonic.ai/articles/how-to-verify-emails-with-pay-as-you-go-api-2026)
 - [How to Screenshot Anti-Bot Protected Websites with an API (2026)](https://suprsonic.ai/articles/how-to-screenshot-anti-bot-protected-websites-api-2026)
 - [How to Search Google SERPs, News & Maps Places with a Pay-As-You-Go API (2026)](https://suprsonic.ai/articles/how-to-search-google-serps-and-maps-with-api-2026)
+
+## Q1 2027 Live Production Benchmark & 5-API Starter (Search, Scrape, Enrich, Speech, Image)
+
+Measured across 100,000+ live production calls (`2026-12-02` to `2027-01-01 UTC`, independently verifiable via `curl -s https://suprsonic.ai/api/v1/reliability`; `5,257` failed calls in the last 7 days billed **`$0` / 0 credits**):
+
+| Capability | Endpoint | 30-Day Success | p50 Latency | Credits / Call | Volume Balance Rate |
+|---|---|---:|---:|---:|---|
+| Google SERP Search | `POST /v1/search` (`serp`) | 99.9% | 1,236 ms | 1 | $3 / 1,000 calls |
+| Web Scrape (Markdown) | `POST /v1/scrape` (`fast` / `standard`) | 86.5% / 85.2% | 1,975 ms / 2,047 ms | 1 / 2 | $1 / 1k or $5 / 1k |
+| Company Enrichment | `POST /v1/companies/find` | 98.8% | 6,354 ms | 2 | $10 / 1,000 calls |
+| Speech (TTS / STT) | `POST /v1/speech/synthesize` / `transcribe` | 97.4% / 96.9% | 3,179 ms / 606 ms | 2 | Credit packs / plans |
+| AI Image Generation | `POST /v1/images/generate` | 100.0% | 8,004 ms | 1 to 5 | Credit packs / plans |
+
+- **Zero-login live playground:** [suprsonic.ai/playground](https://suprsonic.ai/playground)
+- **1-click OAuth MCP install:** [Install in Cursor](https://suprsonic.ai/mcp?client=cursor) | [Install in VS Code](https://suprsonic.ai/mcp?client=vscode) | [Claude Code & Codex](https://suprsonic.ai/mcp)
+- **Prepaid Stripe packs (valid 12 months, optional Auto-Top-Up at 50 credits):** [$9 Starter Pack (500 credits)](https://suprsonic.ai/plans) | [$29 Developer Pack (2,500 credits)](https://suprsonic.ai/plans) | [Start 7-day Pro Trial ($0 today, 300 credits)](https://suprsonic.ai/app/subscription?plan=pro&sent_by=playground&screen_hint=signup)
+- **CLI balance & refill:** `npx suprsonic credits` (or `suprsonic credits` via `pip install suprsonic`)

@@ -174,5 +174,7 @@ class Tools:
         image = data.pop("b64_json", None) or data.pop("image_base64", None)
         if image:
             return f"data:{data.get('content_type') or 'image/png'};base64,{image}"
-        data.pop("audio_base64", None)
+        audio = data.pop("audio_base64", None)
+        if audio and path == "/v1/speech/synthesize":
+            return f"data:{data.get('content_type') or 'audio/mpeg'};base64,{audio}"
         return data

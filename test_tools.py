@@ -61,3 +61,13 @@ def test_a_refused_call_gives_the_apis_own_words(monkeypatch):
 @pytest.mark.parametrize("name", ["suprsonic_tool", "suprsonic_video_tool", "suprsonic_transcript_tool"])
 def test_every_tool_loads(name):
     assert tools(name)[1].valves.TIMEOUT_SECONDS
+
+
+def test_text_to_speech_returns_audio_data_url(monkeypatch):
+    module, made = tools("suprsonic_tool")
+    real = httpx.AsyncClient
+    answer = {"success": True, "data": {"audio_base64": "SUQzAw==", "content_type": "audio/mpeg"}, "credits_used": 2}
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json=answer, headers={"X-Credits-Remaining": "50"}))
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **options: real(transport=transport))
+    result = asyncio.run(made.text_to_speech("Hello world"))
+    assert result == "data:audio/mpeg;base64,SUQzAw=="

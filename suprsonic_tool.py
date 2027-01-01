@@ -2,9 +2,9 @@
 title: Suprsonic
 author: suprsonic
 author_url: https://suprsonic.ai/integrations?utm_source=openwebui&utm_medium=tool
-version: 0.2.4
+version: 0.2.5
 license: MIT
-description: Google search (web, News, Shopping, Maps places and reviews), web scraping, screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, transcription, video ad creative breakdowns, and watching, clipping or downloading a video from its link, with one Suprsonic API key. Pay per call in credits, no subscription.
+description: Google search (web, News, Shopping, Maps places and reviews), web scraping, screenshots, research reports, company enrichment, work email finding and verification, phone validation, website tech stack and WHOIS, image generation, text-to-speech, transcription, video ad creative breakdowns, and watching, clipping or downloading a video from its link, with one Suprsonic API key. Pay per call in credits, no subscription.
 required_open_webui_version: 0.5.0
 """
 
@@ -88,7 +88,7 @@ class Tools:
 
     async def web_search(self, query: str, mode: str | None = None, vertical: str = "web", num_results: int = 10, country: str = "us", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
-        Search the web for AI-synthesized answers, raw Google results or both: the web, News, Scholar, Shopping, and Google Maps places with their reviews. Use for current facts, news and finding pages. To read one page in full use scrape; for a report built from many sources use research.
+        Search the web for AI-synthesized answers, raw Google results or both: the web, News, Scholar, Shopping, and Google Maps places with their reviews. Use for live web research, news, and finding pages. To read one page use scrape; for a multi-source report use research.
 
         :param query: The search query. For vertical reviews, the place: its place_id, data_id or cid, as a maps search returns them.
         :param mode: Mode: serp (Raw Google SERP results), ai (AI-synthesized answers with citations), deep (SERP + AI synthesis combined). One of: serp, ai, deep.
@@ -117,7 +117,7 @@ class Tools:
 
     async def scrape_page(self, url: str, mode: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
-        Extract content from any URL: a fast direct fetch, full JS rendering, or anti-bot proxies for sites that block scrapers. Use when you have a URL and need what the page says. Start with fast; use standard for pages that need JavaScript and thorough only for sites that block scrapers. To pull specific fields into JSON use documents; to see the page as an image use screenshot.
+        Extract content from any URL: a fast direct fetch, full JS rendering, or anti-bot proxies for sites that block scrapers. Use when you have a URL and need its full live content as Markdown (docs, changelogs, pricing, competitor pages). Start with fast; use standard for pages that need JavaScript and thorough only for sites that block scrapers. To pull specific fields into JSON use documents; to see the page as an image use screenshot.
 
         :param url: URL to scrape.
         :param mode: Mode: fast (Raw HTTP, no JS. <1s), standard (Full JS rendering. 2-5s), thorough (Anti-bot proxies + JS rendering, waits for late scripts. 15-35s). One of: fast, standard, thorough.
@@ -135,7 +135,7 @@ class Tools:
 
     async def research_topic(self, query: str, depth: str = "standard", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
-        Deep research that searches the web, scrapes full content, enriches people and company entities, and synthesizes a grounded report with citations. Use for a question that needs many sources and a synthesized, cited answer. It takes far longer and costs more than search, which suits a quick fact.
+        Deep research that searches the web, scrapes full content, enriches people and company entities, and synthesizes a grounded report with citations. Use for market, competitor, or due-diligence research that needs many live sources and a synthesized, cited report. It takes longer than search, which suits a quick fact.
 
         :param query: The research question or objective.
         :param depth: Research depth. One of: standard, deep, comprehensive.
@@ -162,7 +162,7 @@ class Tools:
 
     async def verify_email(self, email: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
-        Check whether an email address takes mail, or is disposable. Use before emailing an address you were given or found. To find an address from a person's name use emails.
+        Check whether an email address takes mail, or is disposable. Use to validate leads and prevent bounces before emailing an address you were given or found. To find an address from a person's name use emails.
 
         :param email: Email to verify.
         """
@@ -188,12 +188,21 @@ class Tools:
 
     async def generate_image(self, prompt: str, aspect_ratio: str = "1:1", __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
-        Generate images from text prompts with OpenAI's GPT Image models, at the size you choose. Use to create a new picture from a description. To cut the background out of an existing image use bg-remove; to capture a web page use screenshot.
+        Generate images from text prompts with OpenAI's GPT Image models, at the size you choose. Use to create marketing visuals, hero images, product shots, thumbnails, or custom illustrations from a description. To cut the background out of an existing image use bg-remove; to capture a web page use screenshot.
 
         :param prompt: Image description.
         :param aspect_ratio: Aspect ratio. One of: 1:1, 16:9, 9:16.
         """
         return await self._call('POST', '/v1/images/generate', {'prompt': prompt, 'aspect_ratio': aspect_ratio}, __user__, __event_emitter__)
+
+    async def text_to_speech(self, text: str, voice_model: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+        """
+        Convert text to natural speech using Deepgram Aura with ElevenLabs fallback. Use for spoken voiceovers, narration, podcasts, explainers, or voice-agent audio up to 2,000 characters a call; a voice agent asks for encoding linear16 to play the audio as it is. For sound effects or music use sound-generate.
+
+        :param text: Text to convert (max 2000 chars).
+        :param voice_model: Deepgram voice model ID.
+        """
+        return await self._call('POST', '/v1/speech/synthesize', {'text': text, 'voice_model': voice_model}, __user__, __event_emitter__)
 
     async def transcribe_audio(self, audio_url: str, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
@@ -203,7 +212,7 @@ class Tools:
         """
         return await self._call('POST', '/v1/audio/transcribe', {'audio_url': audio_url}, __user__, __event_emitter__)
 
-    async def watch_video(self, url: str, start_seconds: int = 0, end_seconds: int | None = None, frames: int = 24, frame_times: list[float] | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+    async def watch_video(self, url: str, start_seconds: int = 0, end_seconds: int | None = None, frames: int = 24, frame_times: list[float] | None = None, included_only: bool | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
         Watch a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites): the pictures of what is shown, each with its time, and a time-stamped transcript of what is said. Use it whenever the question is about what a video shows, does or says, also when nobody speaks in it. One call watches up to 10 minutes; the answer names where the next part starts.
 
@@ -212,8 +221,9 @@ class Tools:
         :param end_seconds: Where to stop, in seconds. Left out, the call watches to the end of the video or 10 minutes on, whichever comes first.
         :param frames: Sample up to this many pictures across the selection (1 to 48). Use 1 for a JPEG at the start.
         :param frame_times: Choose 1 to 48 absolute times in seconds, up to three decimals. Overrides frames. Each must be at or after start_seconds (default 0), before end_seconds and less than 600 seconds from the start. Returns the first frame at or after each time, in playback order.
+        :param included_only: Use only an exact replay or a remaining follow-up within one paid part in the same language. If unavailable, return an error without charging.
         """
-        return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames, 'frame_times': frame_times}, __user__, __event_emitter__)
+        return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames, 'frame_times': frame_times, 'included_only': included_only}, __user__, __event_emitter__)
 
     async def ad_breakdown(self, url: str, frames: int = 24, language: str | None = None, context: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
@@ -260,7 +270,7 @@ class Tools:
                 while True:
                     response = await client.request(
                         method, BASE_URL + path, json=body,
-                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-tool/0.2.4"},
+                        headers={"Authorization": f"Bearer {key}", "User-Agent": "suprsonic-openwebui-tool/0.2.5"},
                     )
                     try:
                         answer = response.json()
@@ -297,5 +307,7 @@ class Tools:
         image = data.pop("b64_json", None) or data.pop("image_base64", None)
         if image:
             return f"data:{data.get('content_type') or 'image/png'};base64,{image}"
-        data.pop("audio_base64", None)
+        audio = data.pop("audio_base64", None)
+        if audio and path == "/v1/speech/synthesize":
+            return f"data:{data.get('content_type') or 'audio/mpeg'};base64,{audio}"
         return data

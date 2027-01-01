@@ -86,7 +86,7 @@ class Tools:
     def __init__(self):
         self.valves = self.Valves()
 
-    async def watch_video(self, url: str, start_seconds: int = 0, end_seconds: int | None = None, frames: int = 24, language: str | None = None, frame_times: list[float] | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
+    async def watch_video(self, url: str, start_seconds: int = 0, end_seconds: int | None = None, frames: int = 24, language: str | None = None, frame_times: list[float] | None = None, included_only: bool | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
         Watch a video from its link (YouTube, TikTok, Instagram, Facebook, X and other sites): the pictures of what is shown, each with its time, and a time-stamped transcript of what is said. Use it whenever the question is about what a video shows, does or says, also when nobody speaks in it. One call watches up to 10 minutes; the answer names where the next part starts.
 
@@ -96,8 +96,9 @@ class Tools:
         :param frames: Sample up to this many pictures across the selection (1 to 48). Use 1 for a JPEG at the start.
         :param language: Language spoken, as a code such as en or pt-BR. Left out, it is recognized.
         :param frame_times: Choose 1 to 48 absolute times in seconds, up to three decimals. Overrides frames. Each must be at or after start_seconds (default 0), before end_seconds and less than 600 seconds from the start. Returns the first frame at or after each time, in playback order.
+        :param included_only: Use only an exact replay or a remaining follow-up within one paid part in the same language. If unavailable, return an error without charging.
         """
-        return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames, 'language': language, 'frame_times': frame_times}, __user__, __event_emitter__)
+        return await self._call('POST', '/v1/video/watch', {'url': url, 'start_seconds': start_seconds, 'end_seconds': end_seconds, 'frames': frames, 'language': language, 'frame_times': frame_times, 'included_only': included_only}, __user__, __event_emitter__)
 
     async def ad_breakdown(self, url: str, frames: int = 24, language: str | None = None, context: str | None = None, __user__: dict | None = None, __event_emitter__=None) -> str | dict:
         """
@@ -208,5 +209,7 @@ class Tools:
         image = data.pop("b64_json", None) or data.pop("image_base64", None)
         if image:
             return f"data:{data.get('content_type') or 'image/png'};base64,{image}"
-        data.pop("audio_base64", None)
+        audio = data.pop("audio_base64", None)
+        if audio and path == "/v1/speech/synthesize":
+            return f"data:{data.get('content_type') or 'audio/mpeg'};base64,{audio}"
         return data
